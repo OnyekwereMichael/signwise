@@ -3,9 +3,9 @@ import ChatInterface from '../components/chatinterface/Chatinterface'
 const Home = () => {
   return (
     <div>
-      {/* <ChatInterface /> */}
+      <ChatInterface />
 
-      <p>hello</p>
+      {/* <p>hello</p> */}
     </div>
   )
 }

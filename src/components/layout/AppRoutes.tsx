@@ -2,7 +2,7 @@ import { Routes, Route } from "react-router";
 import AdminDashboard from "../../pages/Admin";
 import Home from "../../pages/Home";
 import Landing from "../../pages/Landing";
-import Waitlist from "../../pages/waitlist";
+import Waitlist from "../../pages/Waitlist";
 import NotFound from "../../pages/Results";
 
 export default function AppRoutes() {

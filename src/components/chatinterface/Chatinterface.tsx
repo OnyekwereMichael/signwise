@@ -188,8 +188,8 @@ export default function ChatInterface() {
   }
 
   return (
-    <div className="dash h-dvh bg-pen-soft p-2 text-[15px] leading-[1.55] text-ink antialiased md:p-3.5">
-      <div className="relative grid h-full grid-rows-[auto_1fr] overflow-hidden rounded-[30px] border border-line bg-[radial-gradient(1200px_400px_at_50%_-10%,var(--color-pen-soft),transparent_70%)] bg-dash-surface shadow-dash-card">
+    <div className="dash h-dvh bg-dash-backdrop text-[15px] leading-[1.55] text-ink antialiased">
+      <div className="relative grid h-full grid-rows-[auto_1fr] overflow-hidden border border-line bg-[radial-gradient(1200px_400px_at_50%_-10%,var(--color-pen-soft),transparent_70%)] bg-dash-surface shadow-dash-card">
         {/* Header */}
         <header className="grid grid-cols-[auto_1fr] items-center gap-3 px-3 py-3 md:grid-cols-[1fr_auto_1fr] md:px-[22px] md:py-3.5">
           <div className="flex items-center gap-2.5 font-serif text-[22px] font-medium tracking-tight">
@@ -207,19 +207,19 @@ export default function ChatInterface() {
 
         <div className="grid min-h-0 md:grid-cols-[240px_1fr]">
           {/* Sidebar */}
-          <aside className={`fixed inset-y-0 left-0 z-10 w-[72%] overflow-auto border-r border-line bg-dash-surface p-4 pt-5 shadow-dash-card transition-transform md:static md:w-auto md:translate-x-0 md:border-t md:py-1.5 md:pl-[22px] md:pr-4 md:shadow-none ${open ? "translate-x-0" : "-translate-x-full"}`}>
+          <aside className={`fixed inset-y-0 left-0 z-10 w-[72%] overflow-auto border-r border-line bg-dash-surface p-4 pt-5 md:bg-pen-soft/60 shadow-dash-card transition-transform md:static md:w-auto md:translate-x-0 md:border-t md:py-1.5 md:pl-[22px] md:pr-4 md:shadow-none ${open ? "translate-x-0" : "-translate-x-full"}`}>
             {(["Documents", "Conversations"] as const).map((h) => (
-              <div key={h}><h6 className="mb-2 mt-4 text-[10.5px] font-semibold uppercase tracking-[.1em] text-dash-faint first:mt-1">{h}</h6>
+              <div key={h} className="mt-6 first:mt-1"><h6 className="mb-2 text-[10.5px] font-semibold uppercase tracking-[.1em] text-dash-faint">{h}</h6>
                 {h === "Documents" ? (docs.length ? docs.map((d) => (
-                  <button key={d.name} title={`Annotate ${d.name}`} onClick={() => { setOpen(false); send(d.text, d.name); }} className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[13.5px] text-muted transition hover:bg-pen-soft hover:text-ink">
+                  <button key={d.name} title={`Annotate ${d.name}`} onClick={() => { setOpen(false); send(d.text, d.name); }} className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[13.5px] text-muted transition hover:bg-dash-surface hover:text-ink">
                     <span className="flex-1 truncate">{d.name}</span><small className="text-[11px] text-dash-faint">{d.words}w</small></button>)) : <div className="px-2.5 text-[12.5px] text-dash-faint">Nothing attached yet.</div>)
                 : chats.map((c) => (
-                  <button key={c.id} onClick={() => { setCur(c.id); setOpen(false); }} className={`block w-full truncate rounded-xl px-2.5 py-2 text-left text-[13.5px] transition hover:bg-pen-soft ${c.id === chat.id ? "bg-pen-soft font-medium text-pen" : "text-muted"}`}>{c.title}</button>))}
+                  <button key={c.id} onClick={() => { setCur(c.id); setOpen(false); }} className={`block w-full truncate rounded-xl px-2.5 py-2 text-left text-[13.5px] transition hover:bg-dash-surface ${c.id === chat.id ? "bg-dash-surface font-medium text-pen shadow-sm" : "text-muted"}`}>{c.title}</button>))}
               </div>))}
           </aside>
 
           {/* Main */}
-          <main className="relative grid min-h-0 grid-rows-[1fr_auto] border-t border-line"
+          <main className="relative grid min-h-0 grid-rows-[1fr_auto] border-t border-line bg-pen-soft/30"
             onDragEnter={(e) => { e.preventDefault(); depth.current++; setDrag(true); }} onDragOver={(e) => e.preventDefault()}
             onDragLeave={() => { if (--depth.current <= 0) { depth.current = 0; setDrag(false); } }}
             onDrop={(e) => { e.preventDefault(); depth.current = 0; setDrag(false); addFiles([...e.dataTransfer.files]); }}>

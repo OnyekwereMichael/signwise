@@ -62,7 +62,7 @@ const pill = "inline-flex items-center rounded-full border border-line px-3.5 py
 const pillSolid = "inline-flex items-center rounded-full border border-pen bg-pen px-3.5 py-2 text-[13px] font-medium text-dash-on-pen shadow-[0_6px_16px_-6px_var(--color-pen)] transition hover:bg-pen-dark";
 const card = "rounded-[22px] border border-line bg-dash-paper p-5";
 const eyebrow = "text-[10.5px] font-semibold uppercase tracking-[.1em] text-dash-faint";
-const th = "pb-2.5 pr-3 text-left text-[10.5px] font-semibold uppercase tracking-[.08em] text-dash-faint first:pl-0";
+const th = "px-3 pb-2.5 text-left text-[10.5px] font-semibold uppercase tracking-[.08em] text-dash-faint first:pl-0";
 const td = "whitespace-nowrap border-t border-line p-3 text-muted first:pl-0";
 const avatar = "grid size-[34px] flex-none place-items-center rounded-full bg-pen-soft text-xs font-semibold text-pen";
 
@@ -289,26 +289,26 @@ export default function AdminDashboard() {
   const sub = view === "overview" ? `Sample data · last ${range} days` : view === "convos" ? "Sample data · read-only monitoring of user and AI chats" : "Sample data";
 
   return (
-    <div className="dash h-dvh bg-pen-soft p-2 text-sm text-ink antialiased md:p-3.5">
-      <div className="grid h-full overflow-hidden rounded-[30px] border border-line bg-dash-surface shadow-dash-card md:grid-cols-[232px_1fr]">
-        <aside className={`fixed inset-y-0 left-0 z-10 flex w-[72%] flex-col gap-1 overflow-auto border-r border-line bg-dash-surface p-4 shadow-dash-card transition-transform md:static md:w-auto md:translate-x-0 md:p-4 md:py-[22px] md:shadow-none ${open ? "translate-x-0" : "-translate-x-full"}`}>
+    <div className="dash h-dvh bg-dash-backdrop text-sm text-ink antialiased">
+      <div className="grid h-full overflow-hidden border border-line bg-dash-surface shadow-dash-card md:grid-cols-[232px_1fr]">
+        <aside className={`fixed inset-y-0 left-0 z-10 flex w-[72%] flex-col gap-1 overflow-auto bg-dash-side p-4 text-dash-side-text shadow-dash-card transition-transform md:static md:w-auto md:translate-x-0 md:p-4 md:py-[22px] md:shadow-none ${open ? "translate-x-0" : "-translate-x-full"}`}>
           <div className="flex items-center gap-2.5 px-2.5 pb-[18px] font-serif text-[22px] font-medium tracking-tight">
             <i className="size-[9px] rounded-full bg-pen shadow-[0_0_0_4px_var(--color-pen-soft)]" />Signwise
-            <small className="ml-auto rounded-full bg-pen-soft px-2 py-0.5 text-[10px] font-semibold tracking-[.08em] text-pen">ADMIN</small>
+            <small className="ml-auto rounded-full bg-mark px-2 py-0.5 text-[10px] font-semibold tracking-[.08em] text-dash-on-mark">ADMIN</small>
           </div>
           {NAV.map((n) => (
             <button key={n.id} onClick={() => { setView(n.id); setOpen(false); }}
-              className={`flex items-center gap-2.5 rounded-[14px] px-3 py-2.5 text-left text-[13.5px] font-medium transition hover:bg-pen-soft ${view === n.id ? "bg-pen-soft text-pen" : "text-muted hover:text-ink"}`}>
+              className={`flex items-center gap-2.5 rounded-[14px] px-3 py-2.5 text-left text-[13.5px] font-medium transition hover:bg-white/10 ${view === n.id ? "bg-white/15 text-dash-side-text shadow-[inset_3px_0_var(--color-mark)]" : "text-dash-side-text/70 hover:text-dash-side-text"}`}>
               {n.label}
-              {n.id === "convos" && <em className="ml-auto rounded-full bg-pen px-2 text-[11px] font-semibold not-italic text-dash-on-pen">{live}</em>}
+              {n.id === "convos" && <em className="ml-auto rounded-full bg-mark px-2 text-[11px] font-semibold not-italic text-dash-on-mark">{live}</em>}
             </button>
           ))}
-          <div className="mt-auto flex items-center gap-2.5 rounded-2xl border border-line p-3">
-            <div className={avatar}>AD</div><div><b className="block font-medium">Admin</b><small className="text-dash-faint">Owner</small></div>
+          <div className="mt-auto flex items-center gap-2.5 rounded-2xl border border-white/15 p-3">
+            <div className={avatar}>AD</div><div><b className="block font-medium">Admin</b><small className="text-dash-side-text/55">Owner</small></div>
           </div>
         </aside>
 
-        <section className="grid min-h-0 min-w-0 grid-rows-[auto_1fr]">
+        <section className="grid min-h-0 min-w-0 grid-rows-[auto_1fr] bg-pen-soft/40">
           <header className="flex flex-wrap items-center gap-3 border-b border-line px-3.5 py-3.5 md:px-7 md:py-[18px]">
             <button className={`${pill} md:hidden`} onClick={() => setOpen((o) => !o)}>Menu</button>
             <div><h1 className="font-serif text-2xl font-normal leading-[1.1] tracking-tight md:text-[30px]">{NAV.find((n) => n.id === view)?.label}</h1>
