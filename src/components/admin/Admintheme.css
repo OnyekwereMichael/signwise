@@ -1,0 +1,53 @@
+/* admin-theme.css – colour palette for the Signwise dashboard + chat.
+ *
+ * Everything here is namespaced "dash-" so it can't collide with the landing/waitlist tokens.
+ * Add ONE line to your main CSS, right after  @import "tailwindcss";
+ *     @import "./admin-theme.css";
+ *
+ * It reuses your existing tokens (page, ink, muted, line, field, pen, pen-dark, pen-soft, mark, flag)
+ * and only adds what the dashboard needs on top.
+ */
+@theme {
+  /* surfaces */
+  --color-dash-surface: #ffffff;      /* app frame, sidebar, raised panels */
+  --color-dash-paper: #f7f8fd;        /* cards, document paper, AI bubbles */
+
+  /* text */
+  --color-dash-faint: #8a95aa;        /* captions, placeholders, axis labels */
+  --color-dash-on-pen: #ffffff;       /* text on pen-blue buttons and bubbles */
+
+  /* status */
+  --color-dash-ok: #157f4b;           /* active / reviewed text */
+  --color-dash-ok-soft: #e6f5ec;      /* active / reviewed tag background */
+  --color-dash-flag-soft: #fdecea;    /* flagged tag + flag-reason strip */
+  --color-dash-mark-soft: #fff6d1;    /* idle / completed tag background */
+
+  /* depth */
+  --shadow-dash-card: 0 1px 2px rgba(20, 33, 61, 0.04), 0 12px 32px -12px rgba(20, 33, 61, 0.14);
+}
+
+/* Optional dark palette, scoped to the dashboard only (it can't touch the landing page).
+ * Opt in with:  <div className="dash" data-theme="dark"> … </div>
+ */
+.dash[data-theme="dark"] {
+  --color-page: #0a0f1c;
+  --color-ink: #e9edf7;
+  --color-muted: #a0abc2;
+  --color-line: #232d47;
+  --color-field: #3a4767;
+  --color-pen: #8c9bff;
+  --color-pen-dark: #aab5ff;
+  --color-pen-soft: #1b2345;
+  --color-mark: #d9b92e;
+  --color-flag: #ff8b7e;
+
+  --color-dash-surface: #121929;
+  --color-dash-paper: #161e31;
+  --color-dash-faint: #6f7b94;
+  --color-dash-on-pen: #0a0f1c;
+  --color-dash-ok: #5fd39a;
+  --color-dash-ok-soft: #12301f;
+  --color-dash-flag-soft: #3a1a1a;
+  --color-dash-mark-soft: #35300f;
+  --shadow-dash-card: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+}

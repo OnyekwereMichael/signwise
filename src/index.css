@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap');
 @import "tailwindcss";
+@import "../src/components/admin/Admintheme.css";
 
 @theme {
   --color-page: #f5f6f8;
