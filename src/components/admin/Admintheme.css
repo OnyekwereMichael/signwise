@@ -1,0 +1,81 @@
+/* admin-theme.css – colour palette for the Signwise dashboard + chat.
+ *
+ * Add ONE line to your main CSS, right after  @import "tailwindcss";
+ *     @import "./admin-theme.css";
+ *
+ * Everything is scoped to the `.dash` wrapper, so the landing / waitlist page is never affected.
+ * Dark is the default look. For the light look use  <div className="dash" data-theme="light">.
+ */
+
+/* New token names (light defaults; the .dash blocks below override them) */
+@theme {
+  --color-dash-surface: #ffffff;      /* app frame, panels */
+  --color-dash-paper: #f7f8fd;        /* cards, document paper, AI bubbles */
+  --color-dash-faint: #8a95aa;        /* captions, placeholders, axis labels */
+  --color-dash-on-pen: #ffffff;       /* text on pen-blue buttons / bubbles */
+  --color-dash-on-mark: #14213d;      /* text on yellow badges */
+  --color-dash-backdrop: #e3e7fb;     /* page behind the frame */
+  --color-dash-side: #14213d;         /* admin sidebar */
+  --color-dash-side-text: #f5f6f8;    /* admin sidebar text */
+  --color-dash-ok: #157f4b;
+  --color-dash-ok-soft: #e6f5ec;
+  --color-dash-flag-soft: #fdecea;
+  --color-dash-mark-soft: #fff6d1;
+  --shadow-dash-card: 0 1px 2px rgba(20, 33, 61, 0.04), 0 12px 32px -12px rgba(20, 33, 61, 0.14);
+}
+
+/* DARK (default inside .dash) */
+.dash {
+  --color-page: #0a0f1c;
+  --color-ink: #e9edf7;
+  --color-muted: #a0abc2;
+  --color-line: #232d47;
+  --color-field: #3a4767;
+  --color-pen: #8c9bff;
+  --color-pen-dark: #aab5ff;
+  --color-pen-soft: #1b2345;
+  --color-mark: #8f7a17;
+  --color-flag: #ff8b7e;
+
+  --color-dash-surface: #121929;
+  --color-dash-paper: #161e31;
+  --color-dash-faint: #6f7b94;
+  --color-dash-on-pen: #0a0f1c;
+  --color-dash-on-mark: #fff8dc;
+  --color-dash-backdrop: #0a0f1c;
+  --color-dash-side: #0a0f1c;
+  --color-dash-side-text: #e9edf7;
+  --color-dash-ok: #5fd39a;
+  --color-dash-ok-soft: #12301f;
+  --color-dash-flag-soft: #3a1a1a;
+  --color-dash-mark-soft: #35300f;
+  --shadow-dash-card: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+}
+
+/* LIGHT (opt-in) */
+.dash[data-theme="light"] {
+  --color-page: #f5f6f8;
+  --color-ink: #14213d;
+  --color-muted: #4b5870;
+  --color-line: #d8dde6;
+  --color-field: #b8c0ce;
+  --color-pen: #2b3fd9;
+  --color-pen-dark: #2133b8;
+  --color-pen-soft: #e9ecfd;
+  --color-mark: #ffe066;
+  --color-flag: #b42318;
+
+  --color-dash-surface: #ffffff;
+  --color-dash-paper: #f7f8fd;
+  --color-dash-faint: #8a95aa;
+  --color-dash-on-pen: #ffffff;
+  --color-dash-on-mark: #14213d;
+  --color-dash-backdrop: #e3e7fb;
+  --color-dash-side: #14213d;
+  --color-dash-side-text: #f5f6f8;
+  --color-dash-ok: #157f4b;
+  --color-dash-ok-soft: #e6f5ec;
+  --color-dash-flag-soft: #fdecea;
+  --color-dash-mark-soft: #fff6d1;
+  --shadow-dash-card: 0 1px 2px rgba(20, 33, 61, 0.04), 0 12px 32px -12px rgba(20, 33, 61, 0.14);
+}
