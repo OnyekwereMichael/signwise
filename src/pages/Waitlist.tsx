@@ -19,6 +19,7 @@
  * (your own API, Formspree, a Supabase function, etc.).
  */
 import { useState, type FormEvent } from 'react'
+import { SSpinner } from '../components/ui/Spinner'
 
 const ENDPOINT: string | undefined = (import.meta as any).env?.VITE_WAITLIST_URL
 
@@ -82,7 +83,7 @@ function WaitlistForm({ id }: { id?: string }) {
           disabled={status === 'sending'}
           className={`${pill} bg-mark text-ink hover:bg-white disabled:opacity-60`}
         >
-          {status === 'sending' ? 'Adding…' : 'Join the waitlist'}
+          {status === 'sending' ? <span className="inline-flex items-center gap-2"><SSpinner size={18} />Adding…</span> : 'Join the waitlist'}
         </button>
       </form>
       <p role="status" aria-live="polite" className="mt-3 min-h-6 text-sm text-[#ffb4ab]">

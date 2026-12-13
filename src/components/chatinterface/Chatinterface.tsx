@@ -1,6 +1,8 @@
 "use client";
 // npm i mammoth   (reads .docx in the browser)
 import { useEffect, useRef, useState } from "react";
+import { useAuth } from "../../features/auth/hooks/useAuth";
+import UserMenu from "../../features/auth/components/UserMenu";
 
 /* ───────── Types ───────── */
 type Kind = "mark" | "flag" | "pen";
@@ -144,6 +146,8 @@ function BotMessage({ m, onTighten, onCopy }: { m: Extract<Msg, { role: "b" }>; 
 const newChat = (): Chat => ({ id: `c${Date.now()}${Math.random()}`, title: "New chat", msgs: [] });
 
 export default function ChatInterface() {
+  const { user } = useAuth();
+  const storeKey = `signwise-chat:${user?.id ?? "guest"}`; // per-account, so people sharing a browser never see each other's chats
   const [chats, setChats] = useState<Chat[]>(() => [newChat()]);
   const [cur, setCur] = useState(chats[0].id);
   const [docs, setDocs] = useState<Doc[]>([]);
@@ -157,8 +161,8 @@ export default function ChatInterface() {
   const fileRef = useRef<HTMLInputElement>(null), scrollRef = useRef<HTMLDivElement>(null), depth = useRef(0);
   const chat = chats.find((c) => c.id === cur) ?? chats[0];
 
-  useEffect(() => { try { const s = JSON.parse(localStorage.getItem("signwise-chat") ?? ""); if (s.chats?.length) { setChats(s.chats); setCur(s.cur); setDocs(s.docs ?? []); } } catch {} setLoaded(true); }, []);
-  useEffect(() => { if (loaded) try { localStorage.setItem("signwise-chat", JSON.stringify({ chats, cur, docs })); } catch {} }, [chats, cur, docs, loaded]);
+  useEffect(() => { try { const s = JSON.parse(localStorage.getItem(storeKey) ?? ""); if (s.chats?.length) { setChats(s.chats); setCur(s.cur); setDocs(s.docs ?? []); } } catch {} setLoaded(true); }, [storeKey]);
+  useEffect(() => { if (loaded) try { localStorage.setItem(storeKey, JSON.stringify({ chats, cur, docs })); } catch {} }, [chats, cur, docs, loaded, storeKey]);
   useEffect(() => { scrollRef.current?.scrollTo({ top: 1e9, behavior: "smooth" }); }, [chat.msgs.length, thinking]);
 
   const flash = (m: string) => { setToast(m); setTimeout(() => setToast(""), 1800); };
@@ -202,7 +206,7 @@ export default function ChatInterface() {
             <button className={pill} onClick={() => copy(chat.msgs.map((m) => m.role === "u" ? `You: ${m.file ?? m.text}` : "Signwise: " + ("text" in m ? m.text : "body" in m ? m.body : m.kind)).join("\n\n"))}>Copy chat</button>
             <button className={pill} onClick={() => send("/help")}>Commands</button>
           </nav>
-          <div className="justify-self-end"><button onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 rounded-full border border-pen bg-pen-soft px-3.5 py-2 text-[13px] font-medium text-pen transition hover:bg-dash-surface"><Icon d={UP} s={15} />Upload document</button></div>
+          <div className="flex items-center gap-2 justify-self-end"><UserMenu /><button onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 rounded-full border border-pen bg-pen-soft px-3.5 py-2 text-[13px] font-medium text-pen transition hover:bg-dash-surface"><Icon d={UP} s={15} />Upload document</button></div>
         </header>
 
         <div className="grid min-h-0 md:grid-cols-[240px_1fr]">

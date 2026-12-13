@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 
 const base =
@@ -26,24 +27,33 @@ type BaseProps = {
 type AnchorProps = BaseProps &
   AnchorHTMLAttributes<HTMLAnchorElement> & {
     href: string;
+    to?: undefined;
   };
 
 type NativeButtonProps = BaseProps &
   ButtonHTMLAttributes<HTMLButtonElement> & {
     href?: undefined;
+    to?: undefined;
   };
 
-export type ButtonProps = AnchorProps | NativeButtonProps;
+/** Client-side navigation to another route. */
+type LinkProps = BaseProps & { to: string; href?: undefined; onClick?: () => void };
+
+export type ButtonProps = AnchorProps | NativeButtonProps | LinkProps;
 
 /** Renders a <button>, or an <a> when you pass href. */
 export default function Button({
   variant = "primary",
   size = "md",
   href,
+  to,
   className = "",
   ...props
 }: ButtonProps) {
   const classes = `${base} ${variants[variant]} ${sizes[size]} ${className}`.trim();
+  if (to) {
+    return <Link to={to} className={classes} onClick={(props as LinkProps).onClick}>{props.children}</Link>;
+  }
   if (href) {
     return <a href={href} className={classes} {...(props as AnchorHTMLAttributes<HTMLAnchorElement>)} />;
   }

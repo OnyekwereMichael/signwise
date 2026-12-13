@@ -1,18 +1,45 @@
-import { Routes, Route } from "react-router";
+import { Routes, Route, Navigate } from "react-router";
 import AdminDashboard from "../../pages/Admin";
 import Home from "../../pages/Home";
 import Landing from "../../pages/Landing";
 import Waitlist from "../../pages/Waitlist";
 import NotFound from "../../pages/Results";
+import {
+  ProtectedRoute,
+  PublicOnlyRoute,
+  LoginPage,
+  SignupPage,
+  ForgotPasswordPage,
+  ResetPasswordPage,
+  APP_HOME,
+  LOGIN_PATH,
+  SIGNUP_PATH,
+  FORGOT_PATH,
+  RESET_PATH,
+} from "../../features/auth";
 
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route path="/admin" element={<AdminDashboard />} />
-      <Route path="/landing" element={<Landing />} />
+      {/* Public */}
+      <Route path="/" element={<Landing />} />
+      <Route path="/landing" element={<Navigate to="/" replace />} />
       <Route path="/waitlist" element={<Waitlist />} />
-      <Route path="/" element={<Home />} />
-      {/* Catch-all route for 404 pages */}
+      <Route path={RESET_PATH} element={<ResetPasswordPage />} />
+
+      {/* Only for signed-out visitors */}
+      <Route element={<PublicOnlyRoute />}>
+        <Route path={LOGIN_PATH} element={<LoginPage />} />
+        <Route path={SIGNUP_PATH} element={<SignupPage />} />
+        <Route path={FORGOT_PATH} element={<ForgotPasswordPage />} />
+      </Route>
+
+      {/* Only for signed-in users */}
+      <Route element={<ProtectedRoute />}>
+        <Route path={APP_HOME} element={<Home />} />
+        <Route path="/admin" element={<AdminDashboard />} />
+      </Route>
+
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { CONTRACT_TYPES, SITE_NAME } from "../../config/site";
 import { useWaitlist } from "../../context/WaitlistContext";
 import { EMAIL_RE } from "../../lib/waitlist";
+import { SSpinner } from "../ui/Spinner";
 
 /* Styles shared by the form and the success view. Edit them here to restyle everything at once. */
 const card =
@@ -225,7 +226,7 @@ export default function WaitlistForm({ idPrefix = "waitlist" }: WaitlistFormProp
       <div className="grid gap-4">
         <button type="submit" disabled={busy} className={primaryBtn}>
           {busy ? (
-            "Joining…"
+            <span className="inline-flex items-center gap-2.5"><SSpinner size={22} />Joining…</span>
           ) : (
             <>
               Join the waitlist

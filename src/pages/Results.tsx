@@ -50,7 +50,7 @@ function Scene() {
 
           {/* the missing clause */}
           <rect className="nf-hl fill-mark" x="98" y="120" width="146" height="38" rx="5" />
-          <text x="108" y="150" fontSize="31" fontWeight="700" letterSpacing="2" className="fill-ink" style={{ fontFamily: "Figtree, system-ui, sans-serif" }}>404</text>
+          <text x="108" y="150" fontSize="31" fontWeight="700" letterSpacing="2" className="fill-ink" style={{ fontFamily: "Fraunces, Georgia, serif" }}>404</text>
           <path className="nf-squig stroke-flag" pathLength={1} fill="none" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"
             d="M102 170q6-6 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0 12 0 12 0" />
 
@@ -62,7 +62,7 @@ function Scene() {
           <g transform="translate(238 4)">
             <g className="nf-note">
               <rect width="44" height="44" rx="5" className="fill-mark" />
-              <text x="22" y="32" textAnchor="middle" fontSize="26" fontWeight="700" className="fill-ink" style={{ fontFamily: "Figtree, system-ui, sans-serif" }}>?</text>
+              <text x="22" y="32" textAnchor="middle" fontSize="26" fontWeight="700" className="fill-ink" style={{ fontFamily: "Fraunces, Georgia, serif" }}>?</text>
             </g>
           </g>
         </g>

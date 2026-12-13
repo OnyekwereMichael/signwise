@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resend + Supabase Auth Setup Guide</title>
+<meta name="claude:search" content="A step-by-step interactive checklist for setting up Resend as the email provider for Supabase Auth in a web app. Each step has details, copyable SMTP values and a done checkbox with a progress bar. Clean light and dark layout; also known as an SMTP setup runbook or email onboarding checklist.">
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1c1c1a;--mute:#6b6b66;--line:#e4e4df;--acc:#4f46e5;--accbg:#eef0ff;--ok:#15803d;--okbg:#e8f6ec;--warn:#92400e;--warnbg:#fff4e0;--code:#f1f1ee}
+@media(prefers-color-scheme:dark){:root{--bg:#141413;--card:#1e1e1c;--ink:#ecece8;--mute:#9a9a93;--line:#34342f;--acc:#8b93ff;--accbg:#23253d;--ok:#4ade80;--okbg:#18291e;--warn:#fbbf6a;--warnbg:#2c2314;--code:#2a2a27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 18px 80px}
+h1{font-size:28px;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 20px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin:0 0 22px}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.flow i{color:var(--mute);font-style:normal}
+.prog{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar div{height:100%;width:0;background:var(--acc);transition:width .25s}
+.plabel{font-size:13px;color:var(--mute);margin-top:5px;display:flex;justify-content:space-between}
+.plabel button{all:unset;cursor:pointer;color:var(--acc);font-size:13px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:14px 0;overflow:hidden}
+.step.done{border-color:var(--ok)}
+.head{display:flex;gap:12px;align-items:center;padding:14px 16px;cursor:pointer}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accbg);color:var(--acc);font-weight:700;display:grid;place-items:center;font-size:14px}
+.done .num{background:var(--okbg);color:var(--ok)}
+.head h2{font-size:17px;margin:0;flex:1}
+.where{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.chev{color:var(--mute);transition:transform .2s}
+.step.open .chev{transform:rotate(90deg)}
+.body{display:none;padding:0 16px 16px 58px}
+.step.open .body{display:block}
+.body ul,.body ol{padding-left:20px;margin:8px 0}
+.body li{margin:4px 0}
+code{background:var(--code);padding:1px 6px;border-radius:5px;font-size:.88em;font-family:ui-monospace,Consolas,monospace}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}
+td,th{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:middle}
+th{background:var(--code);font-weight:600}
+td button{all:unset;cursor:pointer;color:var(--acc);font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 8px;margin-left:8px}
+.note{background:var(--warnbg);color:var(--warn);border-radius:9px;padding:9px 12px;font-size:14px;margin:10px 0}
+.tip{background:var(--accbg);border-radius:9px;padding:9px 12px;font-size:14px;margin:10px 0}
+.check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;font-weight:600;cursor:pointer;width:max-content}
+.check input{width:18px;height:18px;accent-color:var(--ok)}
+h3{font-size:18px;margin:34px 0 4px}
+.faq p{margin:4px 0 12px;color:var(--mute);font-size:15px}
+.faq b{color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<h1>Resend + Supabase Auth setup</h1>
+<p class="sub">Send Signwise's signup-confirmation and password-reset emails through Resend. No code changes needed: your <code>auth.service.ts</code> already calls Supabase Auth, and Supabase sends the mail through Resend's SMTP.</p>
+
+<div class="flow"><span>App</span><i>→</i><span>Supabase Auth</span><i>→</i><span>Custom SMTP</span><i>→</i><span>Resend</span><i>→</i><span>User's inbox</span></div>
+
+<div class="prog">
+  <div class="bar"><div id="fill"></div></div>
+  <div class="plabel"><span id="ptext">0 of 7 steps done</span><button id="reset">Reset</button></div>
+</div>
+
+<section class="step" data-id="1"><div class="head"><div class="num">1</div><h2>Create a Resend account and API key</h2><span class="where">resend.com</span><span class="chev">›</span></div>
+<div class="body">
+<ol>
+<li>Sign up at resend.com.</li>
+<li>Go to <b>API Keys → Create API Key</b>.</li>
+<li>Choose <b>Sending access</b> and copy the key (<code>re_...</code>).</li>
+</ol>
+<div class="note">The key is shown once. Keep it only in the Supabase dashboard, never in a <code>VITE_</code> variable, because those are bundled into the browser.</div>
+<label class="check"><input type="checkbox"> Mark step done</label>
+</div></section>
+
+<section class="step" data-id="2"><div class="head"><div class="num">2</div><h2>Verify a sending domain</h2><span class="where">Resend + your DNS</span><span class="chev">›</span></div>
+<div class="body">
+<ol>
+<li>Go to <b>Domains → Add Domain</b>. Use a subdomain like <code>mail.yourdomain.com</code> so your root domain's reputation stays separate.</li>
+<li>Add the DNS records Resend shows (SPF, DKIM, optionally DMARC) at your DNS provider.</li>
+<li>Click <b>Verify</b> and wait for the status "Verified". This can take minutes to a few hours.</li>
+</ol>
+<div class="tip">Without a verified domain, Resend only lets you send from <code>onboarding@resend.dev</code> to your own account email. That's enough for a first test, not for real users.</div>
+<label class="check"><input type="checkbox"> Mark step done</label>
+</div></section>
+
+<section class="step" data-id="3"><div class="head"><div class="num">3</div><h2>Connect Resend to Supabase (custom SMTP)</h2><span class="where">Supabase dashboard</span><span class="chev">›</span></div>
+<div class="body">
+<p>Go to <b>Authentication → Emails → SMTP Settings</b>, turn on <b>Enable Custom SMTP</b>, and enter:</p>
+<table>
+<tr><th>Field</th><th>Value</th></tr>
+<tr><td>Host</td><td><code>smtp.resend.com</code><button data-copy="smtp.resend.com">Copy</button></td></tr>
+<tr><td>Port</td><td><code>465</code><button data-copy="465">Copy</button></td></tr>
+<tr><td>Username</td><td><code>resend</code><button data-copy="resend">Copy</button></td></tr>
+<tr><td>Password</td><td>your <code>re_...</code> API key</td></tr>
+<tr><td>Sender email</td><td><code>no-reply@mail.yourdomain.com</code> (must be on the verified domain)</td></tr>
+<tr><td>Sender name</td><td><code>Signwise</code><button data-copy="Signwise">Copy</button></td></tr>
+</table>
+<p>Save. This is the step that connects Resend to your auth flow.</p>
+<label class="check"><input type="checkbox"> Mark step done</label>
+</div></section>
+
+<section class="step" data-id="4"><div class="head"><div class="num">4</div><h2>Allow your redirect URLs</h2><span class="where">Supabase dashboard</span><span class="chev">›</span></div>
+<div class="body">
+<p>Go to <b>Authentication → URL Configuration</b>. Set <b>Site URL</b> to your production URL, then add these under <b>Redirect URLs</b>:</p>
+<table>
+<tr><td><code>http://localhost:5173/login</code><button data-copy="http://localhost:5173/login">Copy</button></td></tr>
+<tr><td><code>http://localhost:5173/reset-password</code><button data-copy="http://localhost:5173/reset-password">Copy</button></td></tr>
+<tr><td>Production versions of both (<code>https://yourdomain.com/login</code> and <code>/reset-password</code>)</td></tr>
+</table>
+<div class="note">Your code sends <code>emailRedirectTo: /login</code> on signup and <code>redirectTo: /reset-password</code> on password reset. If those aren't allowlisted, Supabase silently falls back to the Site URL and the links land on the wrong page.</div>
+<label class="check"><input type="checkbox"> Mark step done</label>
+</div></section>
+
+<section class="step" data-id="5"><div class="head"><div class="num">5</div><h2>Raise the email rate limit</h2><span class="where">Supabase dashboard</span><span class="chev">›</span></div>
+<div class="body">
+<p>Go to <b>Authentication → Rate Limits</b> and raise the emails-per-hour limit. With custom SMTP on, the default is very low (about 2 per hour) and you'll hit it while testing.</p>
+<label class="check"><input type="checkbox"> Mark step done</label>
+</div></section>
+
+<section class="step" data-id="6"><div class="head"><div class="num">6</div><h2>Customize the email templates <small style="font-weight:400;color:var(--mute)">(optional)</small></h2><span class="where">Supabase dashboard</span><span class="chev">›</span></div>
+<div class="body">
+<p>Under <b>Authentication → Emails → Templates</b>, edit "Confirm signup" and "Reset password" to match your branding.</p>
+<div class="note">Keep <code>{{ .ConfirmationURL }}</code> in each template or the link won't work.</div>
+<p>Also check <b>Authentication → Sign In / Providers → Email</b>: <b>Confirm email</b> must be on for the <code>needsConfirmation</code> branch in <code>signUp</code> to trigger.</p>
+<label class="check"><input type="checkbox"> Mark step done</label>
+</div></section>
+
+<section class="step" data-id="7"><div class="head"><div class="num">7</div><h2>Test the whole flow</h2><span class="where">Your app</span><span class="chev">›</span></div>
+<div class="body">
+<ol>
+<li>Run <code>npm run dev</code>.</li>
+<li>Sign up with a real inbox. The confirmation email should arrive from your domain; the link should land on <code>/login</code>.</li>
+<li>Use "Forgot password". The link should open <code>/reset-password</code>.</li>
+<li>Check <b>Resend → Emails</b> for delivery status. If nothing arrived, check Supabase <b>Logs → Auth</b> for the error.</li>
+</ol>
+<label class="check"><input type="checkbox"> Mark step done</label>
+</div></section>
+
+<h3>Good to know</h3>
+<div class="faq">
+<p><b>Do I need to call Resend from my code?</b><br>Not for auth emails. Supabase handles them once SMTP is set.</p>
+<p><b>What about non-auth emails (waitlist welcome, contract-signed notices)?</b><br>Those need a Supabase Edge Function that calls the Resend API, with <code>RESEND_API_KEY</code> stored as an edge function secret. A separate step for later.</p>
+<p><b>Emails not arriving?</b><br>Most common causes: the domain isn't verified yet, the sender email isn't on the verified domain, or the API key was pasted with a trailing space.</p>
+</div>
+</main>
+<script>
+(function(){
+  var KEY="resend-guide-v1",steps=[].slice.call(document.querySelectorAll(".step")),state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+  function render(){
+    var n=0;
+    steps.forEach(function(s){
+      var d=!!state[s.dataset.id];if(d)n++;
+      s.classList.toggle("done",d);
+      s.querySelector("input").checked=d;
+    });
+    document.getElementById("fill").style.width=(n/steps.length*100)+"%";
+    document.getElementById("ptext").textContent=n+" of "+steps.length+" steps done";
+  }
+  steps.forEach(function(s,i){
+    s.querySelector(".head").addEventListener("click",function(){s.classList.toggle("open")});
+    s.querySelector("input").addEventListener("change",function(e){
+      state[s.dataset.id]=e.target.checked;save();render();
+      if(e.target.checked&&steps[i+1]){s.classList.remove("open");steps[i+1].classList.add("open")}
+    });
+  });
+  document.querySelectorAll("[data-copy]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var t=b.dataset.copy;
+      try{navigator.clipboard.writeText(t).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1200)},function(){})}catch(e){}
+    });
+  });
+  document.getElementById("reset").addEventListener("click",function(){state={};save();render()});
+  var first=steps.find(function(s){return !state[s.dataset.id]})||steps[0];
+  first.classList.add("open");render();
+})();
+</script>
+</body>
+</html>
