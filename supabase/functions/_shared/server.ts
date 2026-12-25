@@ -24,6 +24,13 @@ export const json = (body: unknown, status = 200) =>
 /** `code` is for the app to branch on; `message` is safe to show a user. */
 export const fail = (status: number, code: string, message: string) => json({ error: { code, message } }, status);
 
+/** A salted hash of the caller's address, so the address itself is never stored. */
+async function hashAddress(req: Request) {
+  const address = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  const salted = new TextEncoder().encode(Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")! + address);
+  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", salted)), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 export interface Context {
   body: Record<string, unknown>;
   userId: string;
@@ -49,6 +56,10 @@ export function serve(handler: (context: Context) => Promise<Response>) {
       if (!user) return fail(401, "signed_out", "Please sign in again.");
 
       if (!Deno.env.get("OPENAI_API_KEY")) return fail(503, "not_configured", "The checker isn't set up yet.");
+
+      const allowed = await admin.rpc("allow_request", { p_user: user.id, p_ip: await hashAddress(req) });
+      if (allowed.error) throw new Error("rate check failed");
+      if (!allowed.data) return fail(429, "slow_down", "That's a lot of requests. Wait a minute and try again.");
 
       const body = await req.json().catch(() => null);
       const response = await handler({

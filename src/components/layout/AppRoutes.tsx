@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from "react-router";
 import AdminDashboard from "../../pages/Admin";
 import Home from "../../pages/Home";
 import Landing from "../../pages/Landing";
+import { PrivacyPage, TermsPage } from "../../pages/Legal";
 import Waitlist from "../../pages/Waitlist";
 import NotFound from "../../pages/Results";
 import {
@@ -25,6 +26,8 @@ export default function AppRoutes() {
       <Route path="/" element={<Landing />} />
       <Route path="/landing" element={<Navigate to="/" replace />} />
       <Route path="/waitlist" element={<Waitlist />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
+      <Route path="/terms" element={<TermsPage />} />
       <Route path={RESET_PATH} element={<ResetPasswordPage />} />
 
       {/* Only for signed-out visitors */}
