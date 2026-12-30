@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { CONTRACT_TYPES, SITE_NAME } from "../../config/site";
 import { Logo } from "./Header";
 
@@ -62,8 +63,6 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Add Privacy and Terms links to the Explore list above once those pages exist. */}
-
         <p className="rounded-xl border border-white/15 bg-white/5 p-5 text-sm leading-relaxed text-[#cfd6e4]">
           {SITE_NAME} explains contracts in plain English. It is not a law firm and does not give legal advice. For big
           decisions, check with a lawyer.
@@ -72,6 +71,10 @@ export default function Footer() {
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-8 text-sm text-white/60">
           <span>
             © {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
+          </span>
+          <span className="flex gap-4">
+            <Link to="/privacy" className="rounded transition hover:text-white focus-visible:outline-mark">Privacy</Link>
+            <Link to="/terms" className="rounded transition hover:text-white focus-visible:outline-mark">Terms</Link>
           </span>
           <a href="#" className="rounded transition hover:text-white focus-visible:outline-mark">
             Back to top ↑

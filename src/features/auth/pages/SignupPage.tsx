@@ -64,6 +64,7 @@ export default function SignupPage() {
         <FormError message={error} />
         <button type="submit" disabled={busy} className={primaryBtn}>{busy ? <><SSpinner size={22} />Creating account…</> : "Create account"}</button>
         <GoogleButton onError={setError} disabled={busy} />
+        <p className="text-center text-[13px] text-muted">By creating an account you agree to our <Link to="/terms" className="underline">Terms</Link> and <Link to="/privacy" className="underline">Privacy notice</Link>.</p>
       </form>
     </AuthLayout>
   );
