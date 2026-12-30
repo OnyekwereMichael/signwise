@@ -37,12 +37,12 @@ const GENERIC = "We couldn’t check that. Check your connection and try again."
 /** Calls one of our Edge Functions. Rejects with a message that is safe to show. */
 export async function callFunction<T>(name: string, body: object): Promise<T> {
   if (!supabase) throw new Error("The checker isn’t set up yet.");
-  const problem = (message: string) => Object.assign(new Error(message), { name: "FunctionProblem" });
+  const problem = (message: string, code?: string) => Object.assign(new Error(message), { name: "FunctionProblem", code });
   const { data, error } = await supabase.functions.invoke(name, { body });
   if (error) {
     // Our functions explain failures in `error.message`; anything else gets the generic line.
     const reply = await (error.context as Response | undefined)?.json?.().catch(() => null);
-    throw problem(reply?.error?.message ?? GENERIC);
+    throw problem(reply?.error?.message ?? GENERIC, reply?.error?.code);
   }
   if (!data) throw problem(GENERIC);
   return data as T;
@@ -74,11 +74,10 @@ export async function askContract(reportId: string, question: string): Promise<E
 }
 
 /* ───────── Saved reports. Row-level security limits every query to your own rows. ───────── */
-export const MONTHLY_CHECKS = 10; // the server enforces this; keep in step with _shared/server.ts
-
 export interface SavedReport {
   id: string;
   title: string;
+  chars: number; // length of the contract, which sets the price of a question
   analysis: Analysis;
   qa: Exchange[];
 }
@@ -87,12 +86,12 @@ export async function listReports(): Promise<SavedReport[]> {
   if (!supabase) return [];
   const { data, error } = await supabase
     .from("reports")
-    .select("id, title, analysis, messages(id, question, answer, quotes, needs_lawyer)")
+    .select("id, title, contract_text, analysis, messages(id, question, answer, quotes, needs_lawyer)")
     .order("created_at", { ascending: false })
     .order("id", { referencedTable: "messages" })
     .limit(50);
   if (error) throw new Error("We couldn’t load your saved checks. Refresh to try again.");
-  return data.map(({ messages, ...report }) => ({ ...report, qa: messages as Exchange[] }) as SavedReport);
+  return data.map(({ messages, contract_text, ...report }) => ({ ...report, chars: contract_text.length, qa: messages as Exchange[] }) as SavedReport);
 }
 
 /** Removes the report, its questions and the contract text. */
@@ -100,17 +99,6 @@ export async function deleteReport(id: string) {
   // Ask for the removed row back: a delete that matched nothing is not an error on its own.
   const result = await supabase?.from("reports").delete().eq("id", id).select("id");
   if (!result || result.error || result.data.length === 0) throw new Error("We couldn’t delete that. Please try again.");
-}
-
-export async function checksThisMonth(): Promise<number | null> {
-  if (!supabase) return null;
-  const now = new Date();
-  const { count, error } = await supabase
-    .from("usage_events")
-    .select("id", { count: "exact", head: true })
-    .eq("kind", "check")
-    .gte("created_at", new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString());
-  return error ? null : count;
 }
 
 /** The whole report as plain text, for copying. */

@@ -1,14 +1,7 @@
-// What every function needs: CORS, sign-in, monthly limits and safe error replies.
+// What every function needs: CORS, sign-in, tokens and safe error replies.
 import OpenAI from "npm:openai@7.82.1";
 import { createClient } from "npm:@supabase/supabase-js@2.121.0";
-
-/** Per person, per calendar month. */
-export const LIMITS = { check: 10, read: 20, question: 100 };
-const LIMIT_MESSAGES = {
-  check: `You've used all ${LIMITS.check} contract checks for this month.`,
-  read: `You've used all ${LIMITS.read} photo and scan uploads for this month.`,
-  question: `You've used all ${LIMITS.question} questions for this month.`,
-};
+import { FREE_ACCOUNTS_PER_MONTH, FREE_TOKENS } from "./pricing.ts";
 
 export const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false },
@@ -31,22 +24,41 @@ async function hashAddress(req: Request) {
   return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", salted)), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** Notes what a call used, for pricing. Never stops a request if it fails. */
+export async function record(kind: Kind, size: number, usage: OpenAI.Responses.ResponseUsage | undefined) {
+  if (!usage) return;
+  const { error } = await admin.from("ai_calls").insert({
+    kind,
+    size,
+    input_tokens: usage.input_tokens,
+    cached_tokens: usage.input_tokens_details?.cached_tokens ?? 0,
+    output_tokens: usage.output_tokens,
+  });
+  if (error) console.error("could not record usage");
+}
+
+type Kind = "check" | "read" | "question";
+export const FREE = { p_free: FREE_TOKENS, p_free_accounts: FREE_ACCOUNTS_PER_MONTH };
+
 export interface Context {
   body: Record<string, unknown>;
   userId: string;
-  /** Call just before spending money. Returns a reply to send if the person is over their limit. */
-  charge: (kind: keyof typeof LIMITS) => Promise<Response | null>;
+  email: string;
+  origin: string;
+  /** Call just before spending money. Returns a reply to send if the person has too few tokens. */
+  charge: (kind: Kind, tokens: number) => Promise<Response | null>;
 }
 
-export function serve(handler: (context: Context) => Promise<Response>) {
+/** `ai: false` is for functions that don't call the model: no AI key or request limit needed. */
+export function serve(handler: (context: Context) => Promise<Response>, { ai = true } = {}) {
   Deno.serve(async (req) => {
     if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
     if (req.method !== "POST") return fail(405, "bad_request", "Use POST.");
 
     let charged: number | null = null;
-    // Our failures don't cost the person one of their uses.
+    // Our failures don't cost the person any tokens.
     const refund = async () => {
-      if (charged !== null) await admin.from("usage_events").delete().eq("id", charged);
+      if (charged !== null) await admin.from("token_ledger").delete().eq("id", charged);
     };
 
     try {
@@ -55,20 +67,24 @@ export function serve(handler: (context: Context) => Promise<Response>) {
       const user = token ? (await admin.auth.getUser(token)).data.user : null;
       if (!user) return fail(401, "signed_out", "Please sign in again.");
 
-      if (!Deno.env.get("OPENAI_API_KEY")) return fail(503, "not_configured", "The checker isn't set up yet.");
+      if (ai && !Deno.env.get("OPENAI_API_KEY")) return fail(503, "not_configured", "The checker isn't set up yet.");
 
-      const allowed = await admin.rpc("allow_request", { p_user: user.id, p_ip: await hashAddress(req) });
-      if (allowed.error) throw new Error("rate check failed");
-      if (!allowed.data) return fail(429, "slow_down", "That's a lot of requests. Wait a minute and try again.");
+      if (ai) {
+        const allowed = await admin.rpc("allow_request", { p_user: user.id, p_ip: await hashAddress(req) });
+        if (allowed.error) throw new Error("rate check failed");
+        if (!allowed.data) return fail(429, "slow_down", "That's a lot of requests. Wait a minute and try again.");
+      }
 
       const body = await req.json().catch(() => null);
       const response = await handler({
         body: body && typeof body === "object" ? body : {},
         userId: user.id,
-        charge: async (kind) => {
-          const { data, error } = await admin.rpc("use_quota", { p_user: user.id, p_kind: kind, p_limit: LIMITS[kind] });
-          if (error) throw new Error("quota check failed");
-          if (data === null) return fail(403, "limit_reached", LIMIT_MESSAGES[kind]);
+        email: user.email ?? "",
+        origin: req.headers.get("Origin") ?? "",
+        charge: async (kind, tokens) => {
+          const { data, error } = await admin.rpc("spend_tokens", { p_user: user.id, p_amount: tokens, p_reason: kind, ...FREE });
+          if (error) throw new Error("token check failed");
+          if (data === null) return fail(402, "no_tokens", `This needs ${tokens} tokens and you don't have enough.`);
           charged = data as number;
           return null;
         },

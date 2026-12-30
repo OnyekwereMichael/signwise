@@ -1,7 +1,7 @@
 export const SITE_NAME = "Signwise";
 
-// Shown on the privacy and terms pages. Fill this in before launch.
-export const CONTACT_EMAIL = "";
+// Shown on the privacy and terms pages.
+export const CONTACT_EMAIL = "support@signwise.site";
 
 export const CONTRACT_TYPES = [
   { value: "tenancy", label: "Tenancy agreement" },

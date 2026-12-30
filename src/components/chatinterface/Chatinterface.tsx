@@ -3,7 +3,9 @@ import UserMenu from "../../features/auth/components/UserMenu";
 import { ACCEPT, TYPES_LABEL, readDocument } from "../../features/checker/files";
 import Report from "../../features/checker/Report";
 import Questions from "../../features/checker/Questions";
-import { MAX_QUESTIONS, MAX_QUESTION_CHARS, MONTHLY_CHECKS, analyzeContract, askContract, checksThisMonth, deleteReport, listReports, reportAsText, type SavedReport } from "../../features/checker/service";
+import BuyTokens from "../../features/billing/BuyTokens";
+import { PAGE_READ_COST, checkCost, confirmPayment, getBalance, questionCost } from "../../features/billing/service";
+import { MAX_QUESTIONS, MAX_QUESTION_CHARS, analyzeContract, askContract, deleteReport, listReports, reportAsText, type SavedReport } from "../../features/checker/service";
 
 /* ───────── Types ───────── */
 interface Run { title: string; text: string; error?: string } // the contract being checked, not saved yet
@@ -34,7 +36,8 @@ export default function ChatInterface() {
   const [reports, setReports] = useState<SavedReport[]>([]);
   const [cur, setCur] = useState<string | null>(null); // null is the "new check" screen
   const [pending, setPending] = useState<Run | null>(null);
-  const [used, setUsed] = useState<number | null>(null);
+  const [balance, setBalance] = useState<number | null>(null);
+  const [buying, setBuying] = useState<string | null>(null); // why the Buy tokens box is open
   const [draft, setDraft] = useState<Draft | null>(null);
   const [reading, setReading] = useState<string | null>(null); // name of the file being read
   const [input, setInput] = useState("");
@@ -53,7 +56,15 @@ export default function ChatInterface() {
       // keep anything checked while the list was still loading
       .then((saved) => setReports((now) => [...now, ...saved.filter((s) => !now.some((r) => r.id === s.id))]))
       .catch((e: Error) => { setToast(e.message); setTimeout(() => setToast(""), 6000); });
-    void checksThisMonth().then(setUsed);
+  }, []);
+  useEffect(() => {
+    const say = (m: string) => { setToast(m); setTimeout(() => setToast(""), 6000); };
+    const reference = new URLSearchParams(window.location.search).get("reference"); // back from Paystack
+    if (!reference) return void getBalance().then(setBalance).catch(() => {});
+    window.history.replaceState(null, "", window.location.pathname);
+    confirmPayment(reference)
+      .then((r) => { setBalance(r.balance); say(r.paid ? "Payment received. Your tokens are in." : "That payment didn’t go through."); })
+      .catch((e: Error) => say(e.message));
   }, []);
   useEffect(() => { scrollRef.current?.scrollTo({ top: 0 }); }, [cur]);
 
@@ -72,6 +83,13 @@ export default function ChatInterface() {
     setCur(null); setDraft(null); setInput("");
     if (!busy) setPending(null);
   };
+  const refreshBalance = () => void getBalance().then(setBalance).catch(() => {});
+  /** True if the failure was an empty wallet, which opens the Buy tokens box. */
+  const outOfTokens = (e: unknown) => {
+    const short = (e as { code?: string }).code === "no_tokens";
+    if (short) setBuying((e as Error).message);
+    return short;
+  };
   const copyReport = () => (report ? copy(reportAsText(report.title, report.analysis)) : flash("Open a report first"));
 
   async function run(title: string, text: string) {
@@ -79,11 +97,11 @@ export default function ChatInterface() {
     setPending({ title, text });
     try {
       const saved = await analyzeContract(text, title);
-      setReports((all) => [{ ...saved, title, qa: [] }, ...all]);
+      setReports((all) => [{ ...saved, title, chars: text.length, qa: [] }, ...all]);
       setPending(null);
       setCur((now) => now ?? saved.id); // don't pull someone away from a report they opened meanwhile
-    } catch (e) { setPending({ title, text, error: (e as Error).message }); }
-    finally { setBusy(false); void checksThisMonth().then(setUsed); }
+    } catch (e) { outOfTokens(e); setPending({ title, text, error: (e as Error).message }); }
+    finally { setBusy(false); refreshBalance(); }
   }
 
   async function ask(text: string) {
@@ -97,8 +115,8 @@ export default function ChatInterface() {
     try {
       const reply = await askContract(id, q);
       setReports((all) => all.map((r) => (r.id === id ? { ...r, qa: [...r.qa, reply] } : r)));
-    } catch (e) { flash((e as Error).message, 6000); setInput(q); }
-    finally { setAsking(null); }
+    } catch (e) { if (!outOfTokens(e)) flash((e as Error).message, 6000); setInput(q); }
+    finally { setAsking(null); refreshBalance(); }
   }
 
   async function remove(target: SavedReport) {
@@ -119,8 +137,8 @@ export default function ChatInterface() {
     try {
       setDraft({ name: f.name, ...(await readDocument(f)) });
       if (list.length > 1) flash("One contract at a time. Took the first.");
-    } catch (e) { flash((e as Error).message, 6000); }
-    finally { setReading(null); }
+    } catch (e) { if (!outOfTokens(e)) flash((e as Error).message, 6000); }
+    finally { setReading(null); refreshBalance(); }
   }
 
   function start(title: string, text: string) {
@@ -156,7 +174,10 @@ export default function ChatInterface() {
                 <button key={r.id ?? "new"} onClick={() => { setCur(r.id); setDraft(null); setOpen(false); }} className={`block w-full truncate rounded-xl px-2.5 py-2 text-left text-[13.5px] transition focus-visible:outline-white ${r.id === (report?.id ?? null) ? "bg-white font-medium text-pen shadow-sm" : "text-white/85 hover:bg-white/10 hover:text-white"}`}>{r.title}</button>
               ))}
             </div>
-            {used !== null && <p className="mt-3 px-2.5 text-[12px] text-white/70">{Math.min(used, MONTHLY_CHECKS)} of {MONTHLY_CHECKS} checks used this month</p>}
+            <div className="mt-3 flex items-center justify-between gap-2 px-2.5">
+              <span className="text-[13px] text-white/85">{balance === null ? "Tokens" : `${balance} tokens`}</span>
+              <button onClick={() => { setOpen(false); setBuying(""); }} className="rounded-full bg-white px-3 py-1.5 text-[12.5px] font-medium text-pen focus-visible:outline-white">Buy tokens</button>
+            </div>
             <UserMenu />
           </aside>
 
@@ -196,7 +217,7 @@ export default function ChatInterface() {
                     </p>
                     <textarea aria-label="Extracted contract text" value={draft.text} onChange={(e) => setDraft({ ...draft, text: e.target.value })} className="h-[46vh] w-full resize-y rounded-[20px] border border-field bg-dash-surface px-4 py-3.5 font-serif text-[15px] leading-[1.7] text-ink outline-none focus:border-pen" />
                     <div className="mt-3 flex gap-2">
-                      <button className={pillSolid} disabled={busy} onClick={() => start(draft.name, draft.text.trim())}>Check contract</button>
+                      <button className={pillSolid} disabled={busy} onClick={() => start(draft.name, draft.text.trim())}>Check contract · {checkCost(draft.text.trim().length)} tokens</button>
                       <button className={pillLine} onClick={() => setDraft(null)}>Cancel</button>
                     </div>
                   </div>
@@ -225,7 +246,8 @@ export default function ChatInterface() {
                     <button onClick={() => fileRef.current?.click()} className="mx-auto mb-4 block w-full max-w-[560px] rounded-3xl border-[1.5px] border-dashed border-pen bg-pen-soft px-5 py-[30px] transition hover:-translate-y-0.5 hover:shadow-dash-card">
                       <span className="inline-grid size-10 place-items-center rounded-[14px] bg-dash-surface text-pen shadow-dash-card"><Icon d={UP} s={19} /></span>
                       <b className="mt-1.5 block font-serif text-lg font-medium text-pen">Drop your contract here</b>
-                      <span className="text-[13px] text-muted">or tap to browse · {TYPES_LABEL}</span></button>
+                      <span className="text-[13px] text-muted">or tap to browse · {TYPES_LABEL}</span>
+                      <span className="block text-[12px] text-muted">Photos and scans cost {PAGE_READ_COST} tokens a page to read</span></button>
                     <button className={pillLine} onClick={() => setInput(EXAMPLE)}>Try an example</button>
                   </div>
                 )}
@@ -242,12 +264,15 @@ export default function ChatInterface() {
                     className="max-h-[180px] flex-1 resize-none self-center bg-transparent py-2 text-[15px] leading-normal text-ink outline-none placeholder:text-dash-faint" />
                   <button type="submit" disabled={report ? Boolean(asking) : busy} className={pillSolid}>{report ? "Ask" : "Check contract"}</button>
                 </div>
-                <p className="mt-2 text-center text-[11.5px] text-dash-faint">{report ? "Answers come only from this contract and aren’t legal advice" : "PDF, Word, photo or text · Your contract is sent to OpenAI to be read and analysed"}</p>
+                <p className="mt-2 text-center text-[11.5px] text-dash-faint">{report
+                  ? `Each question costs ${questionCost(report.chars)} tokens · Answers come only from this contract and aren’t legal advice`
+                  : `${input.trim() ? `This check costs ${checkCost(input.trim().length)} tokens` : "PDF, Word, photo or text"} · Your contract is sent to OpenAI to be read and analysed`}</p>
               </div>
             </form>}
           </main>
         </div>
       </div>
+      {buying !== null && <BuyTokens balance={balance} reason={buying} onClose={() => setBuying(null)} />}
       <input ref={fileRef} type="file" hidden accept={ACCEPT} onChange={(e) => { addFiles([...(e.target.files ?? [])]); e.target.value = ""; }} />
       <div className={`pointer-events-none fixed bottom-7 left-1/2 z-20 -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-[13px] text-page transition-opacity ${toast ? "opacity-100" : "opacity-0"}`}>{toast}</div>
     </div>

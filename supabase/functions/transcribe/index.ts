@@ -3,7 +3,8 @@
 import OpenAI from "npm:openai@7.82.1";
 import { zodTextFormat } from "npm:openai@7.82.1/helpers/zod";
 import { z } from "npm:zod@4.6.7";
-import { fail, json, serve } from "../_shared/server.ts";
+import { fail, json, record, serve } from "../_shared/server.ts";
+import { PAGE_READ_COST } from "../_shared/pricing.ts";
 
 const MODEL = "gpt-6.2-sol";
 const MAX_PAGES = 10;
@@ -27,7 +28,7 @@ serve(async ({ body, charge }) => {
   if (!valid) return fail(400, "bad_image", "We couldn't open that picture. Try another one.");
   if (images.length > MAX_PAGES) return fail(413, "too_long", `Photos and scans are limited to ${MAX_PAGES} pages.`);
 
-  const over = await charge("read");
+  const over = await charge("read", images.length * PAGE_READ_COST);
   if (over) return over;
 
   const client = new OpenAI({ maxRetries: 1 });
@@ -49,6 +50,7 @@ serve(async ({ body, charge }) => {
     { signal: AbortSignal.timeout(TIMEOUT_MS) },
   );
 
+  await record("read", images.length, response.usage);
   const out = response.output_parsed;
   if (response.status !== "completed" || !out) return fail(502, "bad_output", "We couldn't read that. Please try again.");
   if (!out.readable || !out.text.trim()) {

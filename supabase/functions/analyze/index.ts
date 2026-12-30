@@ -2,7 +2,8 @@
 // The AI key never leaves the server.
 import OpenAI from "npm:openai@7.82.1";
 import { zodTextFormat } from "npm:openai@7.82.1/helpers/zod";
-import { admin, fail, json, serve } from "../_shared/server.ts";
+import { admin, fail, json, record, serve } from "../_shared/server.ts";
+import { checkCost } from "../_shared/pricing.ts";
 import { AnalysisSchema, SYSTEM } from "./analysis.ts";
 import { verifyAnalysis } from "./verify.ts";
 
@@ -32,7 +33,7 @@ serve(async ({ body, userId, charge }) => {
   if (text.length < MIN_CHARS) return fail(400, "too_short", "That's too short to be a contract. Paste the whole document.");
   if (text.length > MAX_CHARS) return fail(413, "too_long", "That document is too long. The limit is about 20 pages.");
 
-  const over = await charge("check");
+  const over = await charge("check", checkCost(text.length));
   if (over) return over;
 
   const client = new OpenAI({ maxRetries: 1 });
@@ -41,6 +42,7 @@ serve(async ({ body, userId, charge }) => {
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const response = await analyse(client, text, signal);
+      await record("check", text.length, response.usage);
       const refused = response.output.some((o) => o.type === "message" && o.content.some((c) => c.type === "refusal"));
       if (refused) return fail(422, "declined", "We can't analyse this document.");
       const parsed = AnalysisSchema.safeParse(response.output_parsed);

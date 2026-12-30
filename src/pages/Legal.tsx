@@ -44,7 +44,7 @@ export function PrivacyPage() {
             <li><b>Waitlist:</b> your email, the contract type you pick, and invite codes.</li>
             <li><b>Account:</b> your name and email. If you sign in with Google, we get these from Google. We never see your Google password.</li>
             <li><b>Contracts:</b> the text you paste or upload, the report we make from it, and your questions and our answers.</li>
-            <li><b>Use of the service:</b> how many checks, uploads and questions you’ve used, and a scrambled form of your network address to stop abuse.</li>
+            <li><b>Use of the service:</b> your token balance and what you’ve used it on, and a scrambled form of your network address to stop abuse.</li>
           </ul>
         )],
         ["What happens to your contract", (
@@ -59,13 +59,14 @@ export function PrivacyPage() {
             <li>Supabase: accounts and database, stored in Ireland.</li>
             <li>OpenAI: reads and analyses contracts.</li>
             <li>Resend: sends account emails.</li>
+            <li>Paystack: takes payments. We never see your card or bank details.</li>
             <li>Vercel: hosts the website.</li>
             <li>Google: sign-in if you choose it, and the fonts on our pages.</li>
           </ul>
         )],
         ["How long we keep it", (
           <>
-            <p>Reports, contract text and questions stay until you delete them. The <b>Delete</b> button on a report removes all three from our database, though a backup copy may last a little longer. Counts of what you’ve used stay, so limits still work.</p>
+            <p>Reports, contract text and questions stay until you delete them. The <b>Delete</b> button on a report removes all three from our database, though a backup copy may last a little longer. Records of tokens and payments stay, so balances are correct.</p>
             <p>The scrambled network address is cleared once it is a day old, the next time the service is used. Waitlist and account details stay until you ask us to remove them.</p>
           </>
         )],
@@ -97,10 +98,16 @@ export function TermsPage() {
           <ul className={list}>
             <li>You must be 18 or older.</li>
             <li>Only upload documents you have the right to share.</li>
-            <li>Don’t try to get round the limits, break the service or use it for anything unlawful.</li>
+            <li>Don’t try to get round payment or limits, break the service or use it for anything unlawful.</li>
           </ul>
         )],
-        ["Limits and changes", <p>There are monthly limits on checks, uploads and questions. We may change the service or these terms, or close an account that abuses them.</p>],
+        ["Tokens and payments", (
+          <>
+            <p>Checks, questions and reading photos or scans cost tokens. The cost is shown in the app. Tokens don’t expire, can’t be transferred or swapped for cash, and aren’t returned when you delete a report.</p>
+            <p>If something fails on our side, the tokens go back to you. A file that turns out not to be a contract, or a picture too poor to read, still uses them. For a payment problem, write to {contact}.</p>
+          </>
+        )],
+        ["Limits and changes", <p>We limit how fast requests can be made. We may change the service or these terms, or close an account that abuses them.</p>],
         ["Responsibility", <p>As far as the law allows, we aren’t responsible for losses that come from relying on a report. Nothing here removes rights you have by law. These terms follow the law of Nigeria.</p>],
         ["Contact", <p>Questions about these terms: {contact}.</p>],
       ]}

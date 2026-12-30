@@ -2,7 +2,8 @@
 import OpenAI from "npm:openai@7.82.1";
 import { zodTextFormat } from "npm:openai@7.82.1/helpers/zod";
 import { z } from "npm:zod@4.6.7";
-import { admin, fail, json, serve } from "../_shared/server.ts";
+import { admin, fail, json, record, serve } from "../_shared/server.ts";
+import { questionCost } from "../_shared/pricing.ts";
 import { checkAnswer } from "./answer.ts";
 
 const MODEL = "gpt-6.2-sol";
@@ -50,14 +51,13 @@ serve(async ({ body, userId, charge }) => {
   const earlier = report.messages as { question: string; answer: string }[];
   if (earlier.length >= PER_REPORT) return fail(403, "question_limit", `That's the ${PER_REPORT}-question limit for this contract.`);
 
-  const over = await charge("question");
-  if (over) return over;
-
   const history = earlier.slice(-HISTORY).flatMap((m) => [
     { role: "user" as const, content: m.question },
     { role: "assistant" as const, content: m.answer },
   ]);
   const text: string = report.contract_text;
+  const over = await charge("question", questionCost(text.length));
+  if (over) return over;
   const client = new OpenAI({ maxRetries: 1 });
   const response = await client.responses.parse(
     {
@@ -71,6 +71,7 @@ serve(async ({ body, userId, charge }) => {
     },
     { signal: AbortSignal.timeout(TIMEOUT_MS) },
   );
+  await record("question", text.length, response.usage);
   if (response.status !== "completed" || !response.output_parsed) {
     return fail(502, "bad_output", "We couldn't answer that. Please try again.");
   }
