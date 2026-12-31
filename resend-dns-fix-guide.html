@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix Resend domain verification</title>
+<meta name="claude:search" content="A very simple step-by-step guide for fixing a failed Resend domain by adding three DNS records in Vercel and connecting Supabase email. Each step is one small action, with copy buttons and large numbers. Light and dark layout.">
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1c1c1a;--mute:#66665f;--line:#e2e2dc;--acc:#4f46e5;--code:#f0f0ec}
+@media(prefers-color-scheme:dark){:root{--bg:#141413;--card:#1e1e1c;--ink:#ecece8;--mute:#a0a099;--line:#35352f;--acc:#959cff;--code:#2a2a27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:32px 16px 80px}
+h1{font-size:28px;line-height:1.25;margin:0 0 8px}
+h2{font-size:22px;margin:36px 0 4px}
+.sub{color:var(--mute);margin:0}
+.step{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+.n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--card);font-weight:700;display:grid;place-items:center;font-size:16px}
+.t{flex:1;min-width:0}
+.box{margin:10px 0 0}
+.box small{display:block;color:var(--mute);font-size:14px}
+.val{display:flex;gap:8px;align-items:flex-start}
+code{flex:1;min-width:0;background:var(--code);border-radius:6px;padding:6px 10px;font:14px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+button{cursor:pointer;background:var(--acc);color:var(--card);border:0;border-radius:6px;font-size:14px;padding:7px 12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Make your signup emails work</h1>
+<p class="sub">The problem: Resend is looking for 3 lines of text on your domain, and they are not there yet. You will add them in Vercel. Do one step at a time, from top to bottom.</p>
+
+<h2>Part 1: Open the right page</h2>
+<div class="step"><div class="n">1</div><div class="t">Go to <a href="https://vercel.com/dashboard" target="_blank" rel="noopener">vercel.com</a> and sign in.</div></div>
+<div class="step"><div class="n">2</div><div class="t">Click <b>Domains</b>.</div></div>
+<div class="step"><div class="n">3</div><div class="t">Click <b>signwise.site</b>. Find the part called <b>DNS Records</b>. This is where you add the 3 lines.</div></div>
+
+<h2>Part 2: Add the 3 records</h2>
+<p class="sub">For each one: fill the boxes in Vercel, then click <b>Add</b>. Leave any other box as it is.</p>
+
+<div class="step"><div class="n">4</div><div class="t"><b>First record</b>
+<div class="box"><small>Name</small><div class="val"><code>resend._domainkey.mail</code><button>Copy</button></div></div>
+<div class="box"><small>Type</small><div class="val"><code>TXT</code></div></div>
+<div class="box"><small>Value</small><div class="val"><code>p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCmoEoB21K8ACnMqLlQbkHcuB6Q7ucG7/dRr0uFQNRFWkqd/OJyT2s2vNdLJC+Jb3013efrgNBuJdIcs+nliDMHVFpQgV3aEU+omDYDY/Jvpms1vrOWZnuS0F7Ul9RWadLesksXBNEVTQfECV+XrRaW5pv3rEbNyJXSkH1cDIBxuQIDAQAB</code><button>Copy</button></div></div>
+</div></div>
+
+<div class="step"><div class="n">5</div><div class="t"><b>Second record</b>
+<div class="box"><small>Name</small><div class="val"><code>rsend.mail</code><button>Copy</button></div></div>
+<div class="box"><small>Type</small><div class="val"><code>CNAME</code></div></div>
+<div class="box"><small>Value</small><div class="val"><code>rsend-euw1.forge.rmta.net</code><button>Copy</button></div></div>
+</div></div>
+
+<div class="step"><div class="n">6</div><div class="t"><b>Third record</b>
+<div class="box"><small>Name</small><div class="val"><code>send.mail</code><button>Copy</button></div></div>
+<div class="box"><small>Type</small><div class="val"><code>CNAME</code></div></div>
+<div class="box"><small>Value</small><div class="val"><code>send.forge.rmta.net</code><button>Copy</button></div></div>
+</div></div>
+
+<h2>Part 3: Tell Resend to check again</h2>
+<div class="step"><div class="n">7</div><div class="t">Go to Resend. Click <b>Domains</b>, then <b>mail.signwise.site</b>.</div></div>
+<div class="step"><div class="n">8</div><div class="t">Turn <b>off</b> the switch called <b>Enable receiving</b>. You only need to send emails.</div></div>
+<div class="step"><div class="n">9</div><div class="t">Wait 5 minutes, then click <b>Restart verification</b>. Continue when it says <b>Verified</b>.</div></div>
+
+<h2>Part 4: Connect it to Supabase</h2>
+<div class="step"><div class="n">10</div><div class="t">In Resend, click <b>API Keys</b>, create a key and copy it. It starts with <b>re_</b>. Keep it private.</div></div>
+<div class="step"><div class="n">11</div><div class="t">In Supabase, open your project. Click <b>Authentication</b>, then <b>Emails</b>, then <b>SMTP Settings</b>. Turn on <b>Custom SMTP</b>.</div></div>
+<div class="step"><div class="n">12</div><div class="t">Fill the boxes, then click <b>Save</b>.
+<div class="box"><small>Sender email</small><div class="val"><code>no-reply@mail.signwise.site</code><button>Copy</button></div></div>
+<div class="box"><small>Sender name</small><div class="val"><code>Signwise</code><button>Copy</button></div></div>
+<div class="box"><small>Host</small><div class="val"><code>smtp.resend.com</code><button>Copy</button></div></div>
+<div class="box"><small>Port</small><div class="val"><code>465</code><button>Copy</button></div></div>
+<div class="box"><small>Username</small><div class="val"><code>resend</code><button>Copy</button></div></div>
+<div class="box"><small>Password</small><div class="val">Paste your key from step 10.</div></div>
+</div></div>
+
+<h2>Part 5: Test</h2>
+<div class="step"><div class="n">13</div><div class="t">Create a new account in your app. Check your email, including spam. If you get an error, copy it and send it to Claude.</div></div>
+</main>
+<script>
+document.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){
+  var code=b.previousElementSibling;
+  function fail(){var r=document.createRange();r.selectNodeContents(code);var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Press Ctrl+C"}
+  try{navigator.clipboard.writeText(code.textContent).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1200)},fail)}catch(e){fail()}
+})});
+</script>
+</body>
+</html>

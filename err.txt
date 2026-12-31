@@ -1,0 +1,20 @@
+[2192:14056:1230/212526.896:INFO:components\enterprise\browser\controller\chrome_browser_cloud_management_controller.cc:247] No machine level policy manager exists.
+[2192:14056:1230/212528.926:INFO:CONSOLE:934] "[vite] connecting...", source: http://localhost:5173/@vite/client (934)
+[2192:14056:1230/212528.998:INFO:CONSOLE:1049] "[vite] connected.", source: http://localhost:5173/@vite/client (1049)
+[2192:14056:1230/212530.203:INFO:CONSOLE:16768] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=526552f4 (16768)
+[2192:14056:1230/212530.241:INFO:CONSOLE:306] "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
+1. You might have mismatching versions of React and the renderer (such as React DOM)
+2. You might be breaking the Rules of Hooks
+3. You might have more than one copy of React in the same app
+See https://react.dev/link/invalid-hook-call for tips about how to debug and fix this problem.", source: http://localhost:5173/node_modules/.vite/deps/react-CRfALrjI.js?v=7852e5fe (306)
+[2192:14056:1230/212530.257:INFO:CONSOLE:306] "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
+1. You might have mismatching versions of React and the renderer (such as React DOM)
+2. You might be breaking the Rules of Hooks
+3. You might have more than one copy of React in the same app
+See https://react.dev/link/invalid-hook-call for tips about how to debug and fix this problem.", source: http://localhost:5173/node_modules/.vite/deps/react-CRfALrjI.js?v=7852e5fe (306)
+[2192:14056:1230/212530.264:INFO:CONSOLE:6438] "%o
+
+%s
+
+%s
+ TypeError: Cannot read properties of null (reading 'useRef') The above error occurred in the <BrowserRouter> component. React will try to recreate this component tree from scratch using the error boundary you provided, ErrorBoundary.", source: http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=526552f4 (6438)
